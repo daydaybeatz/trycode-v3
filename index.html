@@ -12863,6 +12863,16 @@ function wireUI(){
     primeRuntimeAudioForUserGesture();
     const code=getProjectLua();
     setView('runtime');
+    if(window.tryCodeNative?.available){
+      window.tryCodeNative.invoke('runtime.load',{...state.appProject,code})
+        .then(()=>window.tryCodeNative.invoke('runtime.run'))
+        .catch(err=>setLastRunError(`Native runtime error: ${err?.message||String(err)}`));
+      runtimeStarted=true;
+      $('runtimeStartOverlay')?.classList.add('hidden');
+      resetToolbar();
+      scheduleRuntimeViewportFocus();
+      return;
+    }
     if(mode==='reset') runtime.reset(code);
     else runtime.rerun(code);
     resetToolbar();
@@ -13449,9 +13459,28 @@ function bootRuntimeIntoEditor(){
     runtime=createRuntimeFallback(message);
   }
 }
+function bootNativeFrameBridge(){
+  const native=window.tryCodeNative;
+  if(!native?.available) return;
+  const canvas=$('screen'), context=canvas?.getContext('2d');
+  if(!canvas || !context) return;
+  native.on('runtime.frame',frame=>{
+    if(!frame?.pixels || state.activeView!=='runtime') return;
+    if(canvas.width!==frame.width || canvas.height!==frame.height){ canvas.width=frame.width; canvas.height=frame.height; }
+    const binary=atob(frame.pixels), rgba=new Uint8ClampedArray(binary.length);
+    for(let i=0;i<binary.length;i+=4){
+      rgba[i]=binary.charCodeAt(i+2); rgba[i+1]=binary.charCodeAt(i+1);
+      rgba[i+2]=binary.charCodeAt(i); rgba[i+3]=binary.charCodeAt(i+3);
+    }
+    context.putImageData(new ImageData(rgba,frame.width,frame.height),0,0);
+  });
+  native.on('runtime.error',(_,error)=>setLastRunError(`Native runtime error: ${error||'Unknown error'}`));
+  native.invoke('host.ready').then(info=>console.info('TRY-CODE native host ready',info)).catch(console.error);
+}
 runtime=createRuntimeFallback('Runtime is still starting.');
 bootEditorShell();
 bootRuntimeIntoEditor();
+bootNativeFrameBridge();
 startAutoBackupTimer();
 })();
 </script>
