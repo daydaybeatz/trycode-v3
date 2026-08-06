@@ -17,13 +17,11 @@ internal static partial class LuaJit
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern void lua_setfield(nint state, int index, [MarshalAs(UnmanagedType.LPStr)] string key);
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern void lua_pushcclosure(nint state, CFunction function, int upvalues);
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern void lua_pushnumber(nint state, double value);
-    [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern void lua_pushboolean(nint state, int value);
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern double lua_tonumber(nint state, int index);
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern int lua_toboolean(nint state, int index);
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern nint lua_tolstring(nint state, int index, out nuint length);
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern void lua_settop(nint state, int index);
     [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern int lua_type(nint state, int index);
-    [DllImport("lua51", CallingConvention = CallingConvention.Cdecl)] internal static extern int lua_gettop(nint state);
 
     internal static void Pop(nint state, int count = 1) => lua_settop(state, -count - 1);
 
@@ -33,3 +31,4 @@ internal static partial class LuaJit
         return pointer == nint.Zero ? "Unknown LuaJIT error." : Marshal.PtrToStringUTF8(pointer, checked((int)length)) ?? "Unknown LuaJIT error.";
     }
 }
+

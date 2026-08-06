@@ -18,7 +18,6 @@ internal sealed class NativeRuntime : IDisposable
     private readonly bool[] _buttons = new bool[16];
     private FrameBuffer _frame = new(480, 270);
     private uint[] _palette = DefaultPalette;
-    private ConsoleRenderer _renderer;
     private nint _lua;
     private string _source = "";
     private Task? _loop;
@@ -27,8 +26,6 @@ internal sealed class NativeRuntime : IDisposable
 
     public event Action<object>? FrameReady;
     public event Action<string>? Faulted;
-
-    public NativeRuntime() => _renderer = new(_frame, _palette);
 
     public void LoadCartridge(string json)
     {
@@ -43,7 +40,6 @@ internal sealed class NativeRuntime : IDisposable
             _source = source;
             _frame = new(width, height);
             _palette = palette;
-            _renderer = new(_frame, _palette);
             BuildVm();
         }
     }
@@ -105,18 +101,11 @@ internal sealed class NativeRuntime : IDisposable
         _lua = LuaJit.luaL_newstate();
         if (_lua == nint.Zero) throw new InvalidOperationException("LuaJIT could not create a state.");
         LuaJit.luaL_openlibs(_lua);
-        Bind("cls", L => { _renderer.Clear(IntArg(L, 1)); return 0; });
-        Bind("pset", L => { _renderer.Pixel(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3)); return 0; });
-        Bind("line", L => { _renderer.Line(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4), IntArg(L, 5)); return 0; });
-        Bind("rect", L => { _renderer.Rectangle(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4), IntArg(L, 5), false); return 0; });
-        Bind("rectfill", L => { _renderer.Rectangle(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4), IntArg(L, 5), true); return 0; });
-        Bind("circ", L => { _renderer.Circle(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4), false); return 0; });
-        Bind("circfill", L => { _renderer.Circle(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4), true); return 0; });
-        Bind("camera", L => { _renderer.Camera(IntArg(L, 1), IntArg(L, 2)); return 0; });
-        Bind("clip", L => { if (LuaJit.lua_gettop(L) == 0) _renderer.Clip(); else _renderer.Clip(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4)); return 0; });
-        Bind("pal", L => { if (LuaJit.lua_gettop(L) == 0) _renderer.ResetPalette(); else _renderer.Remap(IntArg(L, 1), IntArg(L, 2)); return 0; });
-        Bind("print", L => { var next = _renderer.Print(StringArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4)); LuaJit.lua_pushnumber(L, next); return 1; });
-        Bind("btn", L => { var index = IntArg(L, 1); LuaJit.lua_pushboolean(L, (uint)index < _buttons.Length && _buttons[index] ? 1 : 0); return 1; });
+        Bind("cls", L => { _frame.Clear(Color(Arg(L, 1))); return 0; });
+        Bind("pset", L => { _frame.Pixel(IntArg(L, 1), IntArg(L, 2), Color(Arg(L, 3))); return 0; });
+        Bind("rect", L => { _frame.Rectangle(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4), Color(Arg(L, 5)), false); return 0; });
+        Bind("rectfill", L => { _frame.Rectangle(IntArg(L, 1), IntArg(L, 2), IntArg(L, 3), IntArg(L, 4), Color(Arg(L, 5)), true); return 0; });
+        Bind("btn", L => { LuaJit.lua_pushnumber(L, _buttons.ElementAtOrDefault(IntArg(L, 1)) ? 1 : 0); return 1; });
         Check(LuaJit.luaL_loadstring(_lua, _source));
         Check(LuaJit.lua_pcall(_lua, 0, 0, 0));
         Call("_init");
@@ -154,11 +143,7 @@ internal sealed class NativeRuntime : IDisposable
 
     private static double Arg(nint state, int index, double fallback = 0) => LuaJit.lua_type(state, index) == 3 ? LuaJit.lua_tonumber(state, index) : fallback;
     private static int IntArg(nint state, int index) => (int)Math.Round(Arg(state, index));
-    private static string StringArg(nint state, int index)
-    {
-        var pointer = LuaJit.lua_tolstring(state, index, out var length);
-        return pointer == nint.Zero ? "" : System.Runtime.InteropServices.Marshal.PtrToStringUTF8(pointer, checked((int)length)) ?? "";
-    }
+    private uint Color(double index) => _palette[Math.Clamp((int)index, 0, _palette.Length - 1)];
 
     private static string ReadSource(JsonElement root)
     {
