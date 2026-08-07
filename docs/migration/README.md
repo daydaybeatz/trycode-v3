@@ -9,8 +9,7 @@ remain usable between stages.
 
 | Stage | Status | Result | Next task |
 | --- | --- | --- | --- |
-| [1 — repository audit and roadmap](stage-01-repository-audit.md) | Complete | The V2 monolith, data model, runtime API, dependencies, risks, and migration sequence are documented. | Completed in Stage 2. |
-| [2 — runtime contract and characterization](stage-02-runtime-contract.md) | Complete | A versioned protocol, RuntimeClient adapter, project fixtures, structured diagnostics, and automated checks now protect the extraction seam. | Extract the browser runtime behind the established contract. |
+| [1 — repository audit and roadmap](stage-01-repository-audit.md) | Complete | The V2 monolith, data model, runtime API, dependencies, risks, and migration sequence are documented. | Define and test the editor/runtime contract before moving implementation. |
 
 ## Standing migration rules
 
