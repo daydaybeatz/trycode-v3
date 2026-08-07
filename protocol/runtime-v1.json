@@ -12,19 +12,7 @@
     "runtime.reset": { "method": "reset", "arguments": ["source"] },
     "runtime.active": { "method": "setActive", "arguments": ["active"] },
     "runtime.paused": { "method": "setPaused", "arguments": ["paused"] },
-    "viewport.resize": { "method": "resizeDisplay", "arguments": [] },
-    "debug.inspector.toggle": { "method": "toggleInspector", "arguments": [], "optionalCapability": "debug.inspector" },
-    "debug.inspector.enable": { "method": "setInspectorEnabled", "arguments": ["enabled"], "optionalCapability": "debug.inspector" },
-    "debug.inspector.variables": { "method": "getInspectorVariables", "arguments": [], "optionalCapability": "debug.inspector" },
-    "debug.inspector.variable.set": { "method": "setInspectorVariable", "arguments": ["path", "value"], "optionalCapability": "debug.inspector" },
-    "debug.inspector.selection.open": { "method": "goToInspectorSelection", "arguments": [], "optionalCapability": "debug.inspector" },
-    "debug.inspector.pointer": { "method": "getInspectorPointerInfo", "arguments": [], "optionalCapability": "debug.inspector" },
-    "debug.profiler.open": { "method": "setProfilerPanelOpen", "arguments": ["open"], "optionalCapability": "debug.profiler" },
-    "debug.profiler.metric": { "method": "getRuntimeCpuMetric", "arguments": [], "optionalCapability": "debug.profiler" },
-    "debug.variables.list": { "method": "getRuntimeVariables", "arguments": ["path"], "optionalCapability": "debug.inspector" },
-    "debug.variables.set": { "method": "setRuntimeVariable", "arguments": ["path", "value"], "optionalCapability": "debug.inspector" },
-    "debug.layout.flush": { "method": "flushLayoutToProject", "arguments": [], "optionalCapability": "debug.inspector" },
-    "debug.layout.reset": { "method": "resetLayoutEdits", "arguments": [], "optionalCapability": "debug.inspector" }
+    "viewport.resize": { "method": "resizeDisplay", "arguments": [] }
   },
   "events": {
     "runtime.ready": { "payload": ["protocolVersion", "capabilities"] },
@@ -39,11 +27,9 @@
     "input.gamepad",
     "input.keyboard",
     "input.pointer",
-    "audio.web",
-    "native.headless",
-    "project.json"
+    "audio.web"
   ],
-  "diagnosticPhases": ["bridge", "dependency", "helper", "compile", "init", "update", "draw", "tick", "runtime", "protocol", "project", "lifecycle", "unknown"],
+  "diagnosticPhases": ["bridge", "dependency", "helper", "compile", "init", "update", "draw", "tick", "runtime", "unknown"],
   "luaApi": {
     "callbacks": ["_init", "_tick", "_update", "_draw"],
     "graphics": ["cls", "camera", "zoom", "clip", "color", "pal", "pset", "pget", "line", "rect", "rectfill", "circ", "circfill", "print", "print_", "default_font", "spr", "sspr", "r_spr", "animate"],
