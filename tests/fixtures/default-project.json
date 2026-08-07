@@ -1,0 +1,20 @@
+{
+  "project": { "tile_w": 16, "tile_h": 16, "map_w": 2, "map_h": 2 },
+  "settings": { "movementInput": "left_joystick", "displayMode": "normal", "defaultPrintFont": "Press Start 2P", "darkMode": true },
+  "runtimeLayout": { "version": 1, "overrides": {}, "savedAt": 0 },
+  "palette": ["#000000", "#ffffff"],
+  "spriteFolders": [
+    { "frames": [{ "w": 2, "h": 2, "pixels": [[0, 1], [1, 0]] }] }
+  ],
+  "sounds": [
+    { "name": "", "wave": "square", "length": 0.3, "volume": 0.6, "pitch": 440, "attack": 0.01, "decay": 0.08, "sustain": 0.6, "release": 0.1, "wavetable": [0, 0] }
+  ],
+  "music": [{ "name": "", "file": "", "fileName": "", "fileData": "", "musicStorageKey": "", "audioId": "", "loop": true }],
+  "codeFiles": [{ "name": "main.lua", "content": "function _draw()\n  cls(0)\nend", "tabTheme": 0 }],
+  "tileDefs": {
+    "0": { "source": "", "flags": { "0": false }, "bg": "#000000", "bgEnabled": false, "animated": false, "animFolder": 0, "animSpeed": 6 }
+  },
+  "maps": [
+    { "name": "0", "layers": [{ "name": "Ground", "visible": true, "data": [[0, 0], [0, 0]] }] }
+  ]
+}

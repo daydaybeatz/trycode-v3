@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "id": "trycode.runtime",
+  "version": 1,
+  "description": "Transport-neutral control contract between the TRY-CODE editor and a runtime backend.",
+  "commands": {
+    "project.sync": { "method": "syncProject", "arguments": ["project"] },
+    "code.load": { "method": "loadEditor", "arguments": ["source"] },
+    "code.update": { "method": "setLua", "arguments": ["source"] },
+    "runtime.start": { "method": "startRuntime", "arguments": ["mode"] },
+    "runtime.rerun": { "method": "rerun", "arguments": ["source"] },
+    "runtime.reset": { "method": "reset", "arguments": ["source"] },
+    "runtime.active": { "method": "setActive", "arguments": ["active"] },
+    "runtime.paused": { "method": "setPaused", "arguments": ["paused"] },
+    "viewport.resize": { "method": "resizeDisplay", "arguments": [] }
+  },
+  "events": {
+    "runtime.ready": { "payload": ["protocolVersion", "capabilities"] },
+    "runtime.diagnostic": { "payload": ["phase", "severity", "message", "source", "line"] },
+    "runtime.state": { "payload": ["active", "paused"] }
+  },
+  "capabilities": [
+    "browser.fengari",
+    "debug.inspector",
+    "debug.profiler",
+    "graphics.canvas2d",
+    "input.gamepad",
+    "input.keyboard",
+    "input.pointer",
+    "audio.web"
+  ],
+  "diagnosticPhases": ["bridge", "dependency", "helper", "compile", "init", "update", "draw", "tick", "runtime", "unknown"],
+  "luaApi": {
+    "callbacks": ["_init", "_tick", "_update", "_draw"],
+    "graphics": ["cls", "camera", "zoom", "clip", "color", "pal", "pset", "pget", "line", "rect", "rectfill", "circ", "circfill", "print", "print_", "default_font", "spr", "sspr", "r_spr", "animate"],
+    "mapCollision": ["mget", "mset", "fget", "map", "pmap", "solid", "wall"],
+    "input": ["btn", "btnp", "mouse", "key", "keyp", "joyx", "joyy", "joystick_axis", "default_controls"],
+    "audio": ["sfx", "music"],
+    "persistence": ["save_data", "load_data"],
+    "dialogs": ["message_box", "confirm_box", "entry_box", "keyboard_box"],
+    "ui": ["default_box", "ui_box", "default_button", "button", "default_dropdown", "dropdown", "default_ui_theme", "ui_button", "ui_buttons", "ui_dropdown"],
+    "utilities": ["clock", "abs", "flr", "upper", "add", "nb", "del", "deli", "all", "foreach", "sin", "cosin", "tan", "rnd", "sub", "tostr", "distance", "col", "col2", "mod_value", "set_value", "get_value", "arrange", "list"]
+  }
+}
