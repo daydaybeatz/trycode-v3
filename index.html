@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>TRY_CODE_FC_V43</title>
   <script src="https://unpkg.com/fengari-web/dist/fengari-web.js" async crossorigin="anonymous"></script>
+  <script src="src/runtime/runtime-client.js"></script>
+  <script src="src/project/project-document.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Merriweather:wght@400;700&family=Orbitron:wght@500;700&family=Playfair+Display:wght@500;700&family=Press+Start+2P&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
@@ -1980,6 +1982,8 @@ function createRuntimeFallback(message){
     reset(){ setLastRunError(text); },
     resizeDisplay(){},
     syncProject(){},
+    startRuntime(){ setLastRunError(text); },
+    setActive(){},
     hasActiveDialog(){ return false; },
     toggleInspector(){ return false; },
     isInspectorEnabled(){ return false; },
@@ -2119,7 +2123,7 @@ function applyMapHistoryLayers(layers){
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':'&quot;',"'":"&#39;"}[m])); }
 function toast(html){ const t=$("toast"); t.innerHTML=html; t.classList.add("show"); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>t.classList.remove("show"),2200); }
-function setLastRunError(message){ state.lastRunError=String(message||"").trim(); renderRuntimeError(); }
+function setLastRunError(message){ state.lastRunError=String(message||"").trim(); runtime?.captureLegacyDiagnostic?.(state.lastRunError); renderRuntimeError(); }
 function isDesktopUI(){
   try{
     return !!(window.matchMedia && window.matchMedia('(min-width: 1024px) and (pointer:fine)').matches);
@@ -13437,7 +13441,7 @@ function bootEditorShell(){
 function bootRuntimeIntoEditor(){
   const nextRuntime=initRuntime();
   if(!nextRuntime) return;
-  runtime=nextRuntime;
+  runtime=TryCodeRuntime.createRuntimeClient(nextRuntime,{capabilities:["browser.fengari","debug.inspector","debug.profiler","graphics.canvas2d","input.gamepad","input.keyboard","input.pointer","audio.web"]});
   try{
     runtime.syncProject(state.appProject);
     runtime.loadEditor(getProjectLua());
@@ -13446,10 +13450,10 @@ function bootRuntimeIntoEditor(){
     const message=`Runtime sync failed after editor startup: ${err?.message||String(err)}`;
     console.error(message, err);
     setLastRunError(message);
-    runtime=createRuntimeFallback(message);
+    runtime=TryCodeRuntime.createRuntimeClient(createRuntimeFallback(message));
   }
 }
-runtime=createRuntimeFallback('Runtime is still starting.');
+runtime=TryCodeRuntime.createRuntimeClient(createRuntimeFallback('Runtime is still starting.'));
 bootEditorShell();
 bootRuntimeIntoEditor();
 startAutoBackupTimer();
