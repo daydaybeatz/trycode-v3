@@ -1,0 +1,22 @@
+# TRY-CODE V3 migration
+
+This directory is the durable handoff log for the incremental V2-to-V3
+migration. Each stage records observed repository facts, decisions, compatibility
+constraints, validation performed, and the next single task. The editor must
+remain usable between stages.
+
+## Checkpoints
+
+| Stage | Status | Result | Next task |
+| --- | --- | --- | --- |
+| [1 — repository audit and roadmap](stage-01-repository-audit.md) | Complete | The V2 monolith, data model, runtime API, dependencies, risks, and migration sequence are documented. | Define and test the editor/runtime contract before moving implementation. |
+
+## Standing migration rules
+
+1. Preserve the project document and Lua-facing API unless a versioned adapter
+   explicitly handles the difference.
+2. Put new implementations behind stable contracts; do not make the editor
+   know whether its runtime is browser or native.
+3. Keep the browser editor runnable at every checkpoint.
+4. Add characterization tests before extracting behavior from the monolith.
+5. Record decisions and intentionally deferred work in the stage checkpoint.
