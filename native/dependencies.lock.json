@@ -1,0 +1,10 @@
+{
+  "luajit": {
+    "requiredVersion": "2.1",
+    "targetSourceRevision": "c525bcb",
+    "targetUbuntuPackage": "2.1.0+git20231223.c525bcb+dfsg-1",
+    "upstream": "https://github.com/LuaJIT/LuaJIT",
+    "license": "MIT",
+    "cmakeRootOption": "TRYCODE_LUAJIT_ROOT"
+  }
+}
