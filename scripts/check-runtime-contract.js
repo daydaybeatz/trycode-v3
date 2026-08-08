@@ -9,9 +9,7 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
 assert.equal(manifest.version, PROTOCOL_VERSION, "manifest and client protocol versions differ");
 assert.match(html, /src\/runtime\/runtime-client\.js/, "editor does not load RuntimeClient");
-assert.match(html, /src\/runtime\/browser-runtime\.js/, "editor does not load the browser backend module");
 assert.match(html, /TryCodeRuntime\.createRuntimeClient\(nextRuntime/, "legacy backend is not adapted at startup");
-assert.doesNotMatch(html, /function makeRuntime\s*\(/, "browser runtime implementation is still inline");
 
 for (const command of Object.values(manifest.commands)) {
   assert.equal(typeof command.method, "string");

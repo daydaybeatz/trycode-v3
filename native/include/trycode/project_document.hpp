@@ -6,20 +6,13 @@
 #include <filesystem>
 #include <optional>
 #include <string>
-#include <vector>
 
 namespace trycode {
-
-struct ScriptSource {
-  std::string name;
-  std::string content;
-};
 
 struct ProjectDocument {
   json::Value root;
   std::filesystem::path source_path;
   bool legacy{false};
-  std::vector<ScriptSource> code_files;
 };
 
 struct ProjectLoadResult {
@@ -38,3 +31,4 @@ class ProjectLoader {
 };
 
 }  // namespace trycode
+

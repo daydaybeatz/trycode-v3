@@ -78,8 +78,6 @@ ProjectLoadResult ProjectLoader::parse(std::string source, std::string source_na
   }
 
   const auto& code_files = *root->at("codeFiles").array();
-  std::vector<ScriptSource> sources;
-  sources.reserve(code_files.size());
   for (std::size_t index = 0; index < code_files.size(); ++index) {
     const auto* file = code_files[index].object();
     if (file == nullptr || file->find("name") == file->end() ||
@@ -88,11 +86,9 @@ ProjectLoadResult ProjectLoader::parse(std::string source, std::string source_na
       return failure("project.codeFiles[" + std::to_string(index) +
                        "] must contain string name and content", source_name);
     }
-    sources.push_back({*file->at("name").string(), *file->at("content").string()});
   }
 
-  return {ProjectDocument{std::move(*parsed.value), std::move(source_name), legacy,
-                          std::move(sources)},
+  return {ProjectDocument{std::move(*parsed.value), std::move(source_name), legacy},
           std::nullopt};
 }
 

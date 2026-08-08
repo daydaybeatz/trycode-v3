@@ -1,6 +1,5 @@
 #include "trycode/project_document.hpp"
 #include "trycode/runtime_host.hpp"
-#include "trycode/script_runtime.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -74,35 +73,6 @@ int main() {
   check(static_cast<bool>(empty_code_host.load_code("")), "empty source should still count as loaded code");
   check(static_cast<bool>(empty_code_host.start()), "empty loaded source should start the lifecycle shell");
   check(static_cast<bool>(empty_code_host.reset()), "empty loaded source should reset");
-
-  trycode::ScriptRuntime scripts;
-  if (!trycode::ScriptRuntime::available()) {
-    const auto unavailable = scripts.load({{"main.lua", "function _init() end"}});
-    check(!unavailable, "unavailable LuaJIT should reject script loading");
-    check(unavailable.diagnostic && unavailable.diagnostic->phase == trycode::DiagnosticPhase::dependency,
-          "unavailable LuaJIT should produce a dependency diagnostic");
-  } else {
-    const std::vector<trycode::ScriptSource> sources{
-      {"first.lua", "events = {}\nfunction _init() table.insert(events, 'init') cls() end"},
-      {"main.lua", "function _tick() assert(clock() == 1.25) table.insert(events, 'tick') end\n"
-                   "function _update() table.insert(events, 'update') end\n"
-                   "function _draw() table.insert(events, 'draw') end"}
-    };
-    check(static_cast<bool>(scripts.load(sources)), "LuaJIT should load ordered source files");
-    check(scripts.trace() == std::vector<std::string>({"_init", "cls"}),
-          "LuaJIT load should invoke _init and record cls");
-    check(static_cast<bool>(scripts.frame(1.25)), "LuaJIT deterministic frame should run");
-    check(scripts.trace() == std::vector<std::string>({"_init", "cls", "_tick"}),
-          "_tick should take precedence over _update and _draw");
-    scripts.reset();
-    check(scripts.trace().empty(), "script reset should discard VM trace state");
-    auto syntax_error = scripts.load({{"broken.lua", "function _draw( end"}});
-    check(!syntax_error, "invalid Lua should fail loading");
-    check(syntax_error.diagnostic && syntax_error.diagnostic->phase == trycode::DiagnosticPhase::compile,
-          "invalid Lua should produce a compile diagnostic");
-    check(syntax_error.diagnostic && syntax_error.diagnostic->source == "broken.lua",
-          "Lua syntax diagnostic should preserve source identity");
-  }
 
   if (failures == 0) std::cout << "native runtime foundation tests passed\n";
   return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;

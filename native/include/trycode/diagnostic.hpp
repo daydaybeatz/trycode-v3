@@ -7,9 +7,7 @@
 
 namespace trycode {
 
-enum class DiagnosticPhase {
-  protocol, project, lifecycle, dependency, compile, init, update, draw, tick, runtime, unknown
-};
+enum class DiagnosticPhase { protocol, project, lifecycle, unknown };
 enum class DiagnosticSeverity { info, warning, error };
 
 struct Diagnostic {

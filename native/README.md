@@ -75,31 +75,15 @@ normalization, JSON serialization, or high-throughput parsing, replace it behind
 the `ProjectLoader` boundary rather than spreading a JSON library across the
 engine.
 
-LuaJIT is the first optional native dependency. The target 2.1 revision/package
-is recorded in `dependencies.lock.json`; it could not be downloaded in this
-environment. CMake searches normal platform paths or
-an explicit prefix:
-
-```sh
-cmake -S . -B build/native -DTRYCODE_LUAJIT_ROOT=/path/to/luajit \
-  -DTRYCODE_REQUIRE_LUAJIT=ON
-```
-
-Without LuaJIT, the headless project/protocol shell still builds and returns a
-structured dependency diagnostic from script operations. Production and Stage 5
-conformance builds must set `TRYCODE_REQUIRE_LUAJIT=ON`; the fallback is for
-continued browser/native-foundation development, not an alternative scripting
-engine.
-
 ## Deliberately not implemented
 
-- validated LuaJIT execution in the current dependency-limited environment;
+- Lua/LuaJIT execution;
 - graphics, windows, input, audio, threading, or filesystem saves;
 - IPC transport to the HTML editor;
 - optional inspector/profiler commands;
 - packed runtime assets or schema migrations; and
 - desktop packaging.
 
-The scripting boundary, ordered-source loader, callback dispatcher, and error
-translation are present, but execution conformance remains gated on making the
-pinned LuaJIT development package available to the build.
+These omissions are intentional. The next stage adds LuaJIT behind the existing
+host and protocol lifecycle rather than expanding the host in unrelated
+directions.

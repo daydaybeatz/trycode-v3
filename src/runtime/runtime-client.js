@@ -8,7 +8,7 @@
   const PROTOCOL_VERSION = 1;
   const DIAGNOSTIC_PHASES = new Set([
     "bridge", "dependency", "helper", "compile", "init", "update", "draw",
-    "tick", "runtime", "protocol", "project", "lifecycle", "unknown"
+    "tick", "runtime", "unknown"
   ]);
   const REQUIRED_METHODS = [
     "syncProject", "loadEditor", "setLua", "startRuntime", "rerun", "reset",

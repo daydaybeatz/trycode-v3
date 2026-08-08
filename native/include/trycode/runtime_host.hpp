@@ -2,7 +2,6 @@
 
 #include "trycode/diagnostic.hpp"
 #include "trycode/project_document.hpp"
-#include "trycode/script_runtime.hpp"
 
 #include <optional>
 #include <string>
@@ -46,7 +45,6 @@ class RuntimeHost {
   CommandResult set_active(bool active);
   CommandResult set_paused(bool paused);
   CommandResult reset();
-  CommandResult frame(double time_seconds);
   CommandResult shutdown();
 
  private:
@@ -54,7 +52,6 @@ class RuntimeHost {
   std::optional<ProjectDocument> project_;
   std::string source_;
   bool code_loaded_{false};
-  ScriptRuntime scripts_;
 
   [[nodiscard]] CommandResult reject(std::string message) const;
 };

@@ -29,9 +29,7 @@ std::string ProtocolInfo::to_json() const {
 }
 
 ProtocolInfo RuntimeHost::protocol_info() const {
-  std::vector<std::string> capabilities{"native.headless", "project.json"};
-  if (ScriptRuntime::available()) capabilities.emplace_back("scripting.luajit");
-  return {runtime_protocol_version, std::move(capabilities)};
+  return {runtime_protocol_version, {"native.headless", "project.json"}};
 }
 
 CommandResult RuntimeHost::reject(std::string message) const {
@@ -44,7 +42,6 @@ CommandResult RuntimeHost::sync_project(ProjectDocument project) {
   project_ = std::move(project);
   source_.clear();
   code_loaded_ = false;
-  scripts_.reset();
   snapshot_.stage = RuntimeStage::project_synced;
   snapshot_.active = false;
   snapshot_.paused = false;
@@ -67,10 +64,6 @@ CommandResult RuntimeHost::start(const std::string_view mode) {
   if (!project_) return reject("project.sync is required before runtime.start");
   if (snapshot_.stage != RuntimeStage::code_loaded) return reject("code.load is required before runtime.start");
   if (mode != "run" && mode != "load") return reject("runtime.start mode must be 'run' or 'load'");
-  if (ScriptRuntime::available()) {
-    auto loaded = scripts_.load(project_->code_files);
-    if (!loaded) return {false, std::move(loaded.diagnostic)};
-  }
   snapshot_.stage = RuntimeStage::running;
   snapshot_.active = true;
   snapshot_.paused = false;
@@ -106,17 +99,7 @@ CommandResult RuntimeHost::reset() {
   snapshot_.active = false;
   snapshot_.paused = false;
   ++snapshot_.generation;
-  scripts_.reset();
   return {true, std::nullopt};
-}
-
-CommandResult RuntimeHost::frame(const double time_seconds) {
-  if (snapshot_.stage != RuntimeStage::running || !snapshot_.active) {
-    return reject("an active running runtime is required before frame");
-  }
-  if (!ScriptRuntime::available()) return reject("LuaJIT scripting is unavailable");
-  auto result = scripts_.frame(time_seconds);
-  return {result.ok, std::move(result.diagnostic)};
 }
 
 CommandResult RuntimeHost::shutdown() {
@@ -126,7 +109,6 @@ CommandResult RuntimeHost::shutdown() {
   source_.clear();
   code_loaded_ = false;
   project_.reset();
-  scripts_.reset();
   return {true, std::nullopt};
 }
 

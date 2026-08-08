@@ -11,13 +11,6 @@ std::string_view to_string(const DiagnosticPhase phase) {
     case DiagnosticPhase::protocol: return "protocol";
     case DiagnosticPhase::project: return "project";
     case DiagnosticPhase::lifecycle: return "lifecycle";
-    case DiagnosticPhase::dependency: return "dependency";
-    case DiagnosticPhase::compile: return "compile";
-    case DiagnosticPhase::init: return "init";
-    case DiagnosticPhase::update: return "update";
-    case DiagnosticPhase::draw: return "draw";
-    case DiagnosticPhase::tick: return "tick";
-    case DiagnosticPhase::runtime: return "runtime";
     case DiagnosticPhase::unknown: return "unknown";
   }
   return "unknown";
