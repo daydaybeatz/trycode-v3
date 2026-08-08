@@ -1,0 +1,10 @@
+{
+  "project": { "tile_w": 8, "tile_h": 8, "map_w": 1, "map_h": 1 },
+  "palette": ["#000000"],
+  "spriteFolders": [{ "frames": [{ "w": 1, "h": 1, "pixels": [[0]] }] }],
+  "sounds": [],
+  "music": [],
+  "codeFiles": [{ "name": "main.lua", "content": "function _tick() cls() end" }],
+  "tileDefs": { "0": { "flags": { "0": false } } },
+  "maps": [{ "layers": [{ "name": "Layer 1", "data": [[0]] }] }]
+}

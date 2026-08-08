@@ -1,0 +1,14 @@
+{
+  "name": "try-code-v3",
+  "version": "0.4.0",
+  "private": true,
+  "description": "TRY-CODE V3 editor and runtime migration workspace",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check:native": "sh scripts/check-native.sh",
+    "check": "node scripts/check-runtime-contract.js && npm test && npm run check:native"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
